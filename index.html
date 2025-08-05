@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Note-Taking App</title>
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #1e3a8a, #7c3aed);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+        }
+        .login-container, .notes-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 500px;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease;
+        }
+        .login-container:hover, .notes-container:hover {
+            transform: translateY(-5px);
+        }
+        h2, h3 {
+            color: #1e3a8a;
+            margin-top: 0;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            background: #f9fafb;
+            font-size: 16px;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #7c3aed;
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+        }
+        textarea {
+            height: 120px;
+            resize: vertical;
+        }
+        button {
+            background: linear-gradient(90deg, #7c3aed, #db2777);
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+        .note {
+            background: #ffffff;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #7c3aed;
+            transition: transform 0.2s ease;
+        }
+        .note:hover {
+            transform: translateX(5px);
+        }
+        .note strong {
+            color: #1e3a8a;
+            font-size: 14px;
+        }
+        .note p {
+            margin: 5px 0 0;
+            color: #374151;
+        }
+        .error {
+            color: #dc2626;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div id="loginContainer" class="login-container">
+        <h2>Login</h2>
+        <input type="text" id="nickname" placeholder="Nickname" required>
+        <input type="password" id="password" placeholder="Password" required>
+        <button onclick="login()">Login</button>
+        <p id="error" class="error"></p>
+    </div>
+    <div id="notesContainer" class="notes-container" style="display: none;">
+        <h2>Welcome, GoD</h2>
+        <textarea id="noteInput" placeholder="Write your note here..."></textarea>
+        <button onclick="addNote()">Add Note</button>
+        <h3>Your Notes</h3>
+        <div id="notesList"></div>
+    </div>
+
+    <script>
+        const validNickname = "GoD";
+        const validPassword = "Power";
+
+        function login() {
+            const nickname = document.getElementById("nickname").value;
+            const password = document.getElementById("password").value;
+            const error = document.getElementById("error");
+
+            if (nickname === validNickname && password === validPassword) {
+                document.getElementById("loginContainer").style.display = "none";
+                document.getElementById("notesContainer").style.display = "block";
+                loadNotes();
+            } else {
+                error.textContent = "Invalid nickname or password.";
+            }
+        }
+
+        function addNote() {
+            const noteInput = document.getElementById("noteInput");
+            const noteText = noteInput.value.trim();
+            if (noteText === "") return;
+
+            const notes = JSON.parse(localStorage.getItem("notes") || "[]");
+            const note = {
+                text: noteText,
+                date: new Date().toLocaleString()
+            };
+            notes.push(note);
+            localStorage.setItem("notes", JSON.stringify(notes));
+            noteInput.value = "";
+            loadNotes();
+        }
+
+        function loadNotes() {
+            const notesList = document.getElementById("notesList");
+            const notes = JSON.parse(localStorage.getItem("notes") || "[]");
+            notesList.innerHTML = "";
+            notes.forEach(note => {
+                const noteElement = document.createElement("div");
+                noteElement.className = "note";
+                noteElement.innerHTML = `<strong>${note.date}</strong><p>${note.text}</p>`;
+                notesList.appendChild(noteElement);
+            });
+        }
+
+        window.onload = () => {
+            const isLoggedIn = localStorage.getItem("isLoggedIn");
+            if (isLoggedIn === "true") {
+                document.getElementById("loginContainer").style.display = "none";
+                document.getElementById("notesContainer").style.display = "block";
+                loadNotes();
+            }
+        };
+
+        document.getElementById("notesContainer").addEventListener("click", () => {
+            localStorage.setItem("isLoggedIn", "true");
+        });
+    </script>
+</body>
+</html>
